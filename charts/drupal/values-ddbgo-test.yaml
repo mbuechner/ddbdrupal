@@ -4,5 +4,5 @@ nameOverride: ddbgo
 drupal:
   externalHost: go-t.deutsche-digitale-bibliothek.de
   image:
-    repository: ghcr.io/mbuechner/ddbgo
+    repository: ghcr.io/deutsche-digitale-bibliothek/ddbgo
     tag: test

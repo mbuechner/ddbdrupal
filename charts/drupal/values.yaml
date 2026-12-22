@@ -66,7 +66,7 @@ drupal:
   image:
     # Austauschbares Drupal-Anwendungsimage. Es muss den im Deployment-Template
     # abgebildeten Containervertrag erfüllen.
-    repository: ghcr.io/mbuechner/ddbgo
+    repository: ghcr.io/deutsche-digitale-bibliothek/ddbgo
     tag: tagged
     # Die unterstützten Tags sind beweglich. OpenShift setzt beim automatischen
     # Rollout normalerweise zusätzlich eine eindeutige Digest-Referenz ein.

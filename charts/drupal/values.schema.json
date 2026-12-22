@@ -55,7 +55,7 @@
             "repository": {
               "type": "string",
               "title": "Image-Repository",
-              "default": "ghcr.io/mbuechner/ddbgo",
+              "default": "ghcr.io/deutsche-digitale-bibliothek/ddbgo",
               "minLength": 1,
               "pattern": "^[^\\s]+$"
             },
