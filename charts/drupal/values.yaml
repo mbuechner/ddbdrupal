@@ -60,8 +60,8 @@ drupal:
   # Domain für Route/Ingress, Trusted-Host-Regel und SMTP-Client. Die internen
   # Health-Probes verwenden die öffentliche Domain nicht.
   externalHost: change-me.example.invalid
-  # Recreate verhindert, dass während eines Rollouts zwei Drupal-Pods zugleich
-  # Änderungen am gemeinsam verwendeten Dateispeicher durchführen.
+  # Mehrere Replikate erfordern ReadWriteMany. Damit startet beim Rolling
+  # Update auch bei einer Einzelreplik zuerst ein zusätzlicher Drupal-Pod.
   replicaCount: 1
   image:
     # Austauschbares Drupal-Anwendungsimage. Es muss den im Deployment-Template

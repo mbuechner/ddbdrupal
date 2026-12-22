@@ -1,4 +1,14 @@
 {{- $name := include "drupal.drupalName" . -}}
+{{- $claimName := include "drupal.drupalClaimName" . -}}
+{{- $claim := lookup "v1" "PersistentVolumeClaim" .Release.Namespace $claimName -}}
+{{- $accessModes := .Values.drupal.persistence.accessModes -}}
+{{- if $claim -}}
+  {{- $accessModes = dig "spec" "accessModes" (list) $claim -}}
+{{- else if .Values.drupal.persistence.existingClaim -}}
+  {{- /* An external claim's access modes are unknown when rendering offline. */ -}}
+  {{- $accessModes = list -}}
+{{- end -}}
+{{- $canSurge := has "ReadWriteMany" $accessModes -}}
 {{- include "drupal.assertAvailable" (dict "root" . "apiVersion" "apps/v1" "kind" "Deployment" "name" $name) }}
 apiVersion: apps/v1
 kind: Deployment
@@ -16,7 +26,10 @@ metadata:
 spec:
   replicas: {{ .Values.drupal.replicaCount }}
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: {{ ternary 1 0 $canSurge }}
+      maxUnavailable: {{ ternary 0 1 $canSurge }}
   selector:
     matchLabels:
       {{- include "drupal.selectorLabels" (dict "root" . "component" "drupal") | nindent 6 }}
@@ -382,7 +395,7 @@ spec:
       volumes:
         - name: drupal-data
           persistentVolumeClaim:
-            claimName: {{ include "drupal.drupalClaimName" . }}
+            claimName: {{ $claimName }}
         - name: tmp
           emptyDir: {}
       {{- with .Values.drupal.nodeSelector }}

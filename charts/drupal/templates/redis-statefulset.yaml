@@ -16,6 +16,8 @@ metadata:
 spec:
   serviceName: {{ $name }}
   replicas: 1
+  updateStrategy:
+    type: RollingUpdate
   selector:
     matchLabels:
       {{- include "drupal.selectorLabels" (dict "root" . "component" "redis") | nindent 6 }}

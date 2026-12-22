@@ -82,6 +82,20 @@ jobs:
             exit 1
           fi
 
+          for manifest in "$openshift_render" "$kubernetes_render"; do
+            if [[ "$(grep -c '^    type: RollingUpdate$' "$manifest")" -ne 3 ]]; then
+              echo "::error::Expected RollingUpdate for Drupal, MariaDB and Redis in $manifest."
+              exit 1
+            fi
+          done
+          if ! grep -q '^      maxSurge: 1$' "$openshift_render" || \
+             ! grep -q '^      maxUnavailable: 0$' "$openshift_render" || \
+             ! grep -q '^      maxSurge: 0$' "$kubernetes_render" || \
+             ! grep -q '^      maxUnavailable: 1$' "$kubernetes_render"; then
+            echo '::error::Drupal rolling update limits do not match the RWX and RWO profiles.'
+            exit 1
+          fi
+
           if helm template configurable-redis "$CHART_DIR" \
             --namespace configurable-redis \
             --set redis.enabled=false >/dev/null 2>&1; then
